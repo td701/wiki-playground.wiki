@@ -49,6 +49,12 @@ if [[ -f "$LANDING_PAGE" || ${#SUBFOLDERS[@]} -gt 0 ]]; then
         fi
     fi
 
+    # Landing page first (displayed as "Home")
+    if [[ -f "$LANDING_PAGE" ]]; then
+        CURRENT_FOLDER_NAME=$(basename "$FOLDER")
+        echo "* [[Home|$CURRENT_FOLDER_NAME]]" >> "$SIDEBAR"
+    fi
+
     # Subfolder links (only if subfolder has a landing page)
     for dir in "${SUBFOLDERS[@]}"; do
         SUB_LANDING="$dir/$(basename "$dir").md"
@@ -58,10 +64,11 @@ if [[ -f "$LANDING_PAGE" || ${#SUBFOLDERS[@]} -gt 0 ]]; then
         fi
     done
 
-    # Pages in this folder (including landing page, excluding _Sidebar.md)
+    # Other pages in this folder (excluding landing page and _Sidebar.md)
     for file in "$FOLDER"/*.md; do
         [[ -f "$file" ]] || continue
         [[ "$(basename "$file")" == "_Sidebar.md" ]] && continue
+        [[ "$(basename "$file")" == "$(basename "$FOLDER").md" ]] && continue
         NAME=$(basename "$file" .md)
         echo "* [[$NAME]]" >> "$SIDEBAR"
     done

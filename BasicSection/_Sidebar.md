@@ -1,4 +1,2 @@
 * [[< Back|Home]]  
-* [[Architecture]]
-* [[Testing]]
-* [[BasicSection]]
+* [[Home|BasicSection]]
