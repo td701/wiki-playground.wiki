@@ -1,3 +1,4 @@
 * [[< Back|Home]]  
-* [[BasicSection]]
 * [[Home]]
+* [[BasicSection/Home]]
+* [[PlatformSection/Home]]

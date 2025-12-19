@@ -22,8 +22,8 @@ fi
 
 [[ ! -d "$FOLDER" ]] && exit 0
 
-# Determine if folder has a landing page (folder name matches a markdown file)
-LANDING_PAGE="$FOLDER/$(basename "$FOLDER").md"
+# Determine if folder has a landing page (always Home.md)
+LANDING_PAGE="$FOLDER/Home.md"
 
 # Get subfolders (excluding hidden)
 mapfile -t SUBFOLDERS < <(find "$FOLDER" -mindepth 1 -maxdepth 1 -type d ! -name ".*" | sort)
@@ -38,12 +38,17 @@ if [[ -f "$LANDING_PAGE" || ${#SUBFOLDERS[@]} -gt 0 ]]; then
         # Root folder points to Home
         echo "* [[< Back|Home]]  " > "$SIDEBAR"
     else
-        # Back link points to parent folder's landing page
+        # Back link points to parent folder's landing page (Home.md)
         PARENT_FOLDER=$(dirname "$FOLDER")
         PARENT_FOLDER_NAME=$(basename "$PARENT_FOLDER")
-        PARENT_LANDING="$PARENT_FOLDER/$PARENT_FOLDER_NAME.md"
+        PARENT_LANDING="$PARENT_FOLDER/Home.md"
         if [[ -f "$PARENT_LANDING" ]]; then
-            echo "* [[< Back|$PARENT_FOLDER_NAME]]  " > "$SIDEBAR"
+            # Link to parent's Home using folder path
+            if [[ "$PARENT_FOLDER" == "." ]]; then
+                echo "* [[< Back|Home]]  " > "$SIDEBAR"
+            else
+                echo "* [[< Back|$PARENT_FOLDER_NAME/Home]]  " > "$SIDEBAR"
+            fi
         else
             echo "* [[< Back|Home]]  " > "$SIDEBAR"
         fi
@@ -52,25 +57,34 @@ if [[ -f "$LANDING_PAGE" || ${#SUBFOLDERS[@]} -gt 0 ]]; then
     # Landing page first (displayed as "Home")
     if [[ -f "$LANDING_PAGE" ]]; then
         CURRENT_FOLDER_NAME=$(basename "$FOLDER")
-        echo "* [[Home|$CURRENT_FOLDER_NAME]]" >> "$SIDEBAR"
+        if [[ "$FOLDER" == "." ]]; then
+            echo "* [[Home]]" >> "$SIDEBAR"
+        else
+            echo "* [[$CURRENT_FOLDER_NAME/Home]]" >> "$SIDEBAR"
+        fi
     fi
 
     # Subfolder links (only if subfolder has a landing page)
     for dir in "${SUBFOLDERS[@]}"; do
-        SUB_LANDING="$dir/$(basename "$dir").md"
+        SUB_LANDING="$dir/Home.md"
         if [[ -f "$SUB_LANDING" ]]; then
             NAME=$(basename "$dir")
-            echo "* [[$NAME]]" >> "$SIDEBAR"
+            echo "* [[$NAME/Home]]" >> "$SIDEBAR"
         fi
     done
 
-    # Other pages in this folder (excluding landing page and _Sidebar.md)
+    # Other pages in this folder (excluding Home.md and _Sidebar.md)
     for file in "$FOLDER"/*.md; do
         [[ -f "$file" ]] || continue
         [[ "$(basename "$file")" == "_Sidebar.md" ]] && continue
-        [[ "$(basename "$file")" == "$(basename "$FOLDER").md" ]] && continue
+        [[ "$(basename "$file")" == "Home.md" ]] && continue
         NAME=$(basename "$file" .md)
-        echo "* [[$NAME]]" >> "$SIDEBAR"
+        CURRENT_FOLDER_NAME=$(basename "$FOLDER")
+        if [[ "$FOLDER" == "." ]]; then
+            echo "* [[$NAME]]" >> "$SIDEBAR"
+        else
+            echo "* [[$CURRENT_FOLDER_NAME/$NAME]]" >> "$SIDEBAR"
+        fi
     done
 
     # Recursive call for subfolders
