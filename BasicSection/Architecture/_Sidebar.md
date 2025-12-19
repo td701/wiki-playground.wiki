@@ -1,3 +1,4 @@
-* [[< Back|Architecture]]  
+* [[< Back|BasicSection]]  
+* [[Architecture]]
 * [[Design]]
 * [[Intro]]

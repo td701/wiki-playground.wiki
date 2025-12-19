@@ -38,21 +38,14 @@ if [[ -f "$LANDING_PAGE" || ${#SUBFOLDERS[@]} -gt 0 ]]; then
         # Root folder points to Home
         echo "* [[< Back|Home]]  " > "$SIDEBAR"
     else
-        # Check if current folder has a landing page
-        CURRENT_FOLDER_NAME=$(basename "$FOLDER")
-        if [[ -f "$LANDING_PAGE" ]]; then
-            # Back link points to current folder's landing page
-            echo "* [[< Back|$CURRENT_FOLDER_NAME]]  " > "$SIDEBAR"
+        # Back link points to parent folder's landing page
+        PARENT_FOLDER=$(dirname "$FOLDER")
+        PARENT_FOLDER_NAME=$(basename "$PARENT_FOLDER")
+        PARENT_LANDING="$PARENT_FOLDER/$PARENT_FOLDER_NAME.md"
+        if [[ -f "$PARENT_LANDING" ]]; then
+            echo "* [[< Back|$PARENT_FOLDER_NAME]]  " > "$SIDEBAR"
         else
-            # No landing page in current folder, try parent folder
-            PARENT_FOLDER=$(dirname "$FOLDER")
-            PARENT_FOLDER_NAME=$(basename "$PARENT_FOLDER")
-            PARENT_LANDING="$PARENT_FOLDER/$PARENT_FOLDER_NAME.md"
-            if [[ -f "$PARENT_LANDING" ]]; then
-                echo "* [[< Back|$PARENT_FOLDER_NAME]]  " > "$SIDEBAR"
-            else
-                echo "* [[< Back|Home]]  " > "$SIDEBAR"
-            fi
+            echo "* [[< Back|Home]]  " > "$SIDEBAR"
         fi
     fi
 
@@ -65,11 +58,10 @@ if [[ -f "$LANDING_PAGE" || ${#SUBFOLDERS[@]} -gt 0 ]]; then
         fi
     done
 
-    # Pages in this folder (excluding landing page and _Sidebar.md)
+    # Pages in this folder (including landing page, excluding _Sidebar.md)
     for file in "$FOLDER"/*.md; do
         [[ -f "$file" ]] || continue
         [[ "$(basename "$file")" == "_Sidebar.md" ]] && continue
-        [[ "$(basename "$file")" == "$(basename "$FOLDER").md" ]] && continue
         NAME=$(basename "$file" .md)
         echo "* [[$NAME]]" >> "$SIDEBAR"
     done
