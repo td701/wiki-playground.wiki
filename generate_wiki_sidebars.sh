@@ -6,7 +6,7 @@
 
 set -euo pipefail
 
-# Function to get the page name from filename (remove .md extension)
+# Function to get the page name from filename (remove .md)
 get_page_name() {
     local filename="$1"
     basename "$filename" .md
@@ -15,40 +15,40 @@ get_page_name() {
 # Get folder path from argument or use current directory
 FOLDER="${1:-.}"
 
-# Check if folder exists
-if [ ! -d "$FOLDER" ]; then
-    echo "Error: Directory '$FOLDER' does not exist"
-    exit 1
+# Skip hidden folders (but never skip root ".")
+if [[ "$FOLDER" != "." ]] && [[ "$(basename "$FOLDER")" == .* ]]; then
+    exit 0
 fi
 
-# Determine if folder has a landing page
+[[ ! -d "$FOLDER" ]] && exit 0
+
+# Determine if folder has a landing page (folder name matches a markdown file)
 LANDING_PAGE="$FOLDER/$(basename "$FOLDER").md"
 
-# Determine if folder has subfolders
-SUBFOLDERS=($(find "$FOLDER" -mindepth 1 -maxdepth 1 -type d | sort))
+# Get subfolders (excluding hidden)
+mapfile -t SUBFOLDERS < <(find "$FOLDER" -mindepth 1 -maxdepth 1 -type d ! -name ".*" | sort)
 
-# Only create _Sidebar.md if folder has landing page or subfolders
+# Only create _Sidebar.md if folder has a landing page or subfolders
 if [[ -f "$LANDING_PAGE" || ${#SUBFOLDERS[@]} -gt 0 ]]; then
-
     SIDEBAR="$FOLDER/_Sidebar.md"
     echo "Generating sidebar: $SIDEBAR"
 
-    # Add back link
+    # Back link
     if [[ "$FOLDER" == "." ]]; then
-        # Root folder
+        # Root folder points to Home
         echo "* [[< Back|Home]]  " > "$SIDEBAR"
     else
+        # Determine parent folder landing page
         PARENT_FOLDER=$(dirname "$FOLDER")
-        PARENT_PAGE="$PARENT_FOLDER/$(basename "$PARENT_FOLDER").md"
-
-        if [[ -f "$PARENT_PAGE" ]]; then
+        PARENT_LANDING="$PARENT_FOLDER/$(basename "$PARENT_FOLDER").md"
+        if [[ -f "$PARENT_LANDING" ]]; then
             echo "* [[< Back|$(basename "$PARENT_FOLDER")]]  " > "$SIDEBAR"
         else
             echo "* [[< Back|Home]]  " > "$SIDEBAR"
         fi
     fi
 
-    # Add links for subfolders (only if they have a landing page)
+    # Subfolder links (only if subfolder has a landing page)
     for dir in "${SUBFOLDERS[@]}"; do
         SUB_LANDING="$dir/$(basename "$dir").md"
         if [[ -f "$SUB_LANDING" ]]; then
@@ -57,7 +57,7 @@ if [[ -f "$LANDING_PAGE" || ${#SUBFOLDERS[@]} -gt 0 ]]; then
         fi
     done
 
-    # Add links for pages in this folder (excluding _Sidebar.md and landing page)
+    # Pages in this folder (excluding landing page and _Sidebar.md)
     for file in "$FOLDER"/*.md; do
         [[ -f "$file" ]] || continue
         [[ "$(basename "$file")" == "_Sidebar.md" ]] && continue
