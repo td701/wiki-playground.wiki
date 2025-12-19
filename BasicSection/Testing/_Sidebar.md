@@ -1,4 +1,4 @@
 
-* [[< Back|BasicSection/BasicSection]]
+* [[< Back|BasicSection]]
 
 * [[UnitTests]]

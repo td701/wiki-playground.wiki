@@ -1,5 +1,5 @@
 
-* [[< Back|BasicSection/BasicSection]]
+* [[< Back|BasicSection]]
 
 * [[Design]]
 * [[Intro]]
