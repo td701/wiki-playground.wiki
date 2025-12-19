@@ -1,5 +1,5 @@
 
 * [[< Back|Home]]
 
-* [[Architecture/Architecture]]
-* [[Testing/Testing]]
+* [[Architecture]]
+* [[Testing]]

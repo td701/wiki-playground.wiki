@@ -1,4 +1,4 @@
 
-* [[BasicSection/BasicSection]]
-* [[PlatformSection/PlatformSection]]
+* [[BasicSection]]
+* [[PlatformSection]]
 * [[Home]]

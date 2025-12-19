@@ -1,1 +1,2 @@
 # Architecture
+Landing page
