@@ -38,11 +38,13 @@ if [[ -f "$LANDING_PAGE" || ${#SUBFOLDERS[@]} -gt 0 ]]; then
         # Root folder points to Home
         echo "* [[< Back|Home]]  " > "$SIDEBAR"
     else
-        # Determine parent folder landing page
+        # Determine parent folder
         PARENT_FOLDER=$(dirname "$FOLDER")
-        PARENT_LANDING="$PARENT_FOLDER/$(basename "$PARENT_FOLDER").md"
+        PARENT_FOLDER_NAME=$(basename "$PARENT_FOLDER")
+        PARENT_LANDING="$PARENT_FOLDER/$PARENT_FOLDER_NAME.md"
         if [[ -f "$PARENT_LANDING" ]]; then
-            echo "* [[< Back|../$(basename "$PARENT_FOLDER")]]  " > "$SIDEBAR"
+            # Use only the parent folder name (landing page) for the link
+            echo "* [[< Back|$PARENT_FOLDER_NAME]]  " > "$SIDEBAR"
         else
             echo "* [[< Back|Home]]  " > "$SIDEBAR"
         fi
