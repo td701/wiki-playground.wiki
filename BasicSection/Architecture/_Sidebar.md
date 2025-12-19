@@ -1,4 +1,4 @@
-* [[< Back|BasicSection/Home]]  
-* [[Architecture/Home]]
-* [[Architecture/Design]]
-* [[Architecture/Intro]]
+* [[< Back|BasicSection-Home]]  
+* [[BasicSection-Architecture-Home]]
+* [[BasicSection-Architecture-Design]]
+* [[BasicSection-Architecture-Intro]]

@@ -1,3 +1,3 @@
-* [[< Back|BasicSection/Home]]  
-* [[Testing/Home]]
-* [[Testing/UnitTests]]
+* [[< Back|BasicSection-Home]]  
+* [[BasicSection-Testing-Home]]
+* [[BasicSection-Testing-UnitTests]]

@@ -12,6 +12,17 @@ get_page_name() {
     basename "$filename" .md
 }
 
+# Helper function to convert file path to wiki link format
+get_wiki_link() {
+    local filepath="$1"
+    # Remove leading ./
+    filepath="${filepath#./}"
+    # Remove .md extension
+    filepath="${filepath%.md}"
+    # Replace / with -
+    echo "${filepath//\//-}"
+}
+
 # Get folder path from argument or use current directory
 FOLDER="${1:-.}"
 
@@ -40,14 +51,13 @@ if [[ -f "$LANDING_PAGE" || ${#SUBFOLDERS[@]} -gt 0 ]]; then
     else
         # Back link points to parent folder's landing page (Home.md)
         PARENT_FOLDER=$(dirname "$FOLDER")
-        PARENT_FOLDER_NAME=$(basename "$PARENT_FOLDER")
         PARENT_LANDING="$PARENT_FOLDER/Home.md"
         if [[ -f "$PARENT_LANDING" ]]; then
-            # Link to parent's Home using folder path
             if [[ "$PARENT_FOLDER" == "." ]]; then
                 echo "* [[< Back|Home]]  " > "$SIDEBAR"
             else
-                echo "* [[< Back|$PARENT_FOLDER_NAME/Home]]  " > "$SIDEBAR"
+                PARENT_LINK=$(get_wiki_link "$PARENT_LANDING")
+                echo "* [[< Back|$PARENT_LINK]]  " > "$SIDEBAR"
             fi
         else
             echo "* [[< Back|Home]]  " > "$SIDEBAR"
@@ -56,11 +66,11 @@ if [[ -f "$LANDING_PAGE" || ${#SUBFOLDERS[@]} -gt 0 ]]; then
 
     # Landing page first (displayed as "Home")
     if [[ -f "$LANDING_PAGE" ]]; then
-        CURRENT_FOLDER_NAME=$(basename "$FOLDER")
         if [[ "$FOLDER" == "." ]]; then
             echo "* [[Home]]" >> "$SIDEBAR"
         else
-            echo "* [[$CURRENT_FOLDER_NAME/Home]]" >> "$SIDEBAR"
+            WIKI_LINK=$(get_wiki_link "$FOLDER/Home.md")
+            echo "* [[$WIKI_LINK]]" >> "$SIDEBAR"
         fi
     fi
 
@@ -68,8 +78,8 @@ if [[ -f "$LANDING_PAGE" || ${#SUBFOLDERS[@]} -gt 0 ]]; then
     for dir in "${SUBFOLDERS[@]}"; do
         SUB_LANDING="$dir/Home.md"
         if [[ -f "$SUB_LANDING" ]]; then
-            NAME=$(basename "$dir")
-            echo "* [[$NAME/Home]]" >> "$SIDEBAR"
+            WIKI_LINK=$(get_wiki_link "$SUB_LANDING")
+            echo "* [[$WIKI_LINK]]" >> "$SIDEBAR"
         fi
     done
 
@@ -78,13 +88,8 @@ if [[ -f "$LANDING_PAGE" || ${#SUBFOLDERS[@]} -gt 0 ]]; then
         [[ -f "$file" ]] || continue
         [[ "$(basename "$file")" == "_Sidebar.md" ]] && continue
         [[ "$(basename "$file")" == "Home.md" ]] && continue
-        NAME=$(basename "$file" .md)
-        CURRENT_FOLDER_NAME=$(basename "$FOLDER")
-        if [[ "$FOLDER" == "." ]]; then
-            echo "* [[$NAME]]" >> "$SIDEBAR"
-        else
-            echo "* [[$CURRENT_FOLDER_NAME/$NAME]]" >> "$SIDEBAR"
-        fi
+        WIKI_LINK=$(get_wiki_link "$file")
+        echo "* [[$WIKI_LINK]]" >> "$SIDEBAR"
     done
 
     # Recursive call for subfolders

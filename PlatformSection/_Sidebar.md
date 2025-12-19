@@ -1,3 +1,3 @@
 * [[< Back|Home]]  
-* [[PlatformSection/Home]]
-* [[PlatformSection/Overview]]
+* [[PlatformSection-Home]]
+* [[PlatformSection-Overview]]
