@@ -1,69 +1,88 @@
 #!/bin/bash
+
 # Script to generate _Sidebar.md files for a GitHub wiki
-# - Root folder always gets a sidebar
-# - Subfolders need a landing page named like the folder
-# - Back links navigate to parent landing page if present, otherwise Home
 # Usage: ./generate_wiki_sidebars.sh [folder_path]
+# If no folder path is provided, the current directory is used
+#
+# Logic:
+# 1. Only create _Sidebar.md if folder has a landing page or subfolders.
+# 2. Leaf folders without subfolders do not get a sidebar.
+# 3. Every sidebar has a back link to the parent landing page (or Home if none).
+# 4. Subfolders are only listed if they have a landing page.
+# 5. Pages are listed, excluding _Sidebar.md and landing page itself.
+# 6. Hidden folders (like .git) are skipped.
 
 set -euo pipefail
 
-# Get folder to process, default to current
+# Function to get page name from filename (remove .md extension)
+get_page_name() {
+    local filename="$1"
+    basename "$filename" .md
+}
+
+# Get folder path from argument or use current directory
 FOLDER="${1:-.}"
-SIDEBAR="$FOLDER/_Sidebar.md"
 
-echo "Processing folder: $FOLDER"
+# Skip hidden folders (like .git, .idea)
+if [[ $(basename "$FOLDER") == .* ]]; then
+    return
+fi
 
-# Define landing page for the folder
+# Check if folder exists
+if [ ! -d "$FOLDER" ]; then
+    echo "Error: Directory '$FOLDER' does not exist"
+    exit 1
+fi
+
+# Determine if folder has a landing page
 LANDING_PAGE="$FOLDER/$(basename "$FOLDER").md"
 
-# Create sidebar if:
-# - Root folder
-# - Or folder has a landing page
-if [[ "$FOLDER" == "." ]] || [[ -f "$LANDING_PAGE" ]]; then
+# Determine if folder has subfolders
+SUBFOLDERS=($(find "$FOLDER" -mindepth 1 -maxdepth 1 -type d | sort))
 
-    # Create or truncate sidebar
-    echo "" > "$SIDEBAR"
+# Only create _Sidebar.md if folder has landing page or subfolders
+if [[ -f "$LANDING_PAGE" || ${#SUBFOLDERS[@]} -gt 0 ]]; then
 
-    # Add back link if not root
-    if [[ "$FOLDER" != "." ]]; then
-        PARENT="$(dirname "$FOLDER")"
-        PARENT_NAME="$(basename "$PARENT")"
-        PARENT_LANDING="$PARENT/$PARENT_NAME.md"
+    SIDEBAR="$FOLDER/_Sidebar.md"
+    echo "Generating sidebar: $SIDEBAR"
 
-        # If parent has a landing page, link to it; else link to Home
-        if [[ -f "$PARENT_LANDING" ]]; then
-            echo "* [[< Back|$PARENT_NAME]]" >> "$SIDEBAR"
+    # Add back link
+    if [[ "$FOLDER" == "." ]]; then
+        # Root folder
+        echo "* [[< Back|Home]]  " > "$SIDEBAR"
+    else
+        PARENT_FOLDER=$(dirname "$FOLDER")
+        PARENT_PAGE="$PARENT_FOLDER/$(basename "$PARENT_FOLDER").md"
+
+        if [[ -f "$PARENT_PAGE" ]]; then
+            echo "* [[< Back|$(basename "$PARENT_FOLDER")]]  " > "$SIDEBAR"
         else
-            echo "* [[< Back|Home]]" >> "$SIDEBAR"
+            echo "* [[< Back|Home]]  " > "$SIDEBAR"
         fi
-        echo "" >> "$SIDEBAR"
     fi
 
-    # Add subfolders that have their own landing page
-    for dir in "$FOLDER"/*/; do
-        [ -d "$dir" ] || continue
-        NAME="$(basename "$dir")"
-        if [[ -f "$dir/$NAME.md" ]]; then
-            # Use folder-only link, GitHub resolves automatically
+    # Add links for subfolders (only if they have a landing page)
+    for dir in "${SUBFOLDERS[@]}"; do
+        # Skip hidden folders
+        [[ $(basename "$dir") == .* ]] && continue
+        SUB_LANDING="$dir/$(basename "$dir").md"
+        if [[ -f "$SUB_LANDING" ]]; then
+            NAME=$(basename "$dir")
             echo "* [[$NAME]]" >> "$SIDEBAR"
         fi
     done
 
-    # Add other pages in this folder, excluding landing page and sidebar
+    # Add links for pages in this folder (excluding _Sidebar.md and landing page)
     for file in "$FOLDER"/*.md; do
-        [ -f "$file" ] || continue
-        PAGE="$(basename "$file" .md)"
-        if [[ "$PAGE" != "$(basename "$FOLDER")" && "$PAGE" != "_Sidebar" ]]; then
-            echo "* [[$PAGE]]" >> "$SIDEBAR"
-        fi
+        [[ -f "$file" ]] || continue
+        [[ "$(basename "$file")" == "_Sidebar.md" ]] && continue
+        [[ "$(basename "$file")" == "$(basename "$FOLDER").md" ]] && continue
+        NAME=$(basename "$file" .md)
+        echo "* [[$NAME]]" >> "$SIDEBAR"
     done
 
-else
-    echo "Skipping $FOLDER (no landing page found)"
+    # Recursive call for subfolders
+    for dir in "${SUBFOLDERS[@]}"; do
+        "$0" "$dir"
+    done
 fi
-
-# Recurse into all subfolders
-for dir in "$FOLDER"/*/; do
-    [ -d "$dir" ] || continue
-    "$0" "$dir"
-done
