@@ -42,7 +42,7 @@ if [[ -f "$LANDING_PAGE" || ${#SUBFOLDERS[@]} -gt 0 ]]; then
         PARENT_FOLDER=$(dirname "$FOLDER")
         PARENT_LANDING="$PARENT_FOLDER/$(basename "$PARENT_FOLDER").md"
         if [[ -f "$PARENT_LANDING" ]]; then
-            echo "* [[< Back|$(basename "$PARENT_FOLDER")]]  " > "$SIDEBAR"
+            echo "* [[< Back|../$(basename "$PARENT_FOLDER")]]  " > "$SIDEBAR"
         else
             echo "* [[< Back|Home]]  " > "$SIDEBAR"
         fi
