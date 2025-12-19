@@ -3,18 +3,10 @@
 # Script to generate _Sidebar.md files for a GitHub wiki
 # Usage: ./generate_wiki_sidebars.sh [folder_path]
 # If no folder path is provided, the current directory is used
-#
-# Logic:
-# 1. Only create _Sidebar.md if folder has a landing page or subfolders.
-# 2. Leaf folders without subfolders do not get a sidebar.
-# 3. Every sidebar has a back link to the parent landing page (or Home if none).
-# 4. Subfolders are only listed if they have a landing page.
-# 5. Pages are listed, excluding _Sidebar.md and landing page itself.
-# 6. Hidden folders (like .git) are skipped.
 
 set -euo pipefail
 
-# Function to get page name from filename (remove .md extension)
+# Function to get the page name from filename (remove .md extension)
 get_page_name() {
     local filename="$1"
     basename "$filename" .md
@@ -22,11 +14,6 @@ get_page_name() {
 
 # Get folder path from argument or use current directory
 FOLDER="${1:-.}"
-
-# Skip hidden folders (like .git, .idea)
-if [[ $(basename "$FOLDER") == .* ]]; then
-    return
-fi
 
 # Check if folder exists
 if [ ! -d "$FOLDER" ]; then
@@ -63,8 +50,6 @@ if [[ -f "$LANDING_PAGE" || ${#SUBFOLDERS[@]} -gt 0 ]]; then
 
     # Add links for subfolders (only if they have a landing page)
     for dir in "${SUBFOLDERS[@]}"; do
-        # Skip hidden folders
-        [[ $(basename "$dir") == .* ]] && continue
         SUB_LANDING="$dir/$(basename "$dir").md"
         if [[ -f "$SUB_LANDING" ]]; then
             NAME=$(basename "$dir")
